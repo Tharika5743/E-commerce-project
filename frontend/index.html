@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniShop | E-Commerce</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" onclick="showSection('shop')">MiniShop</a>
+    <nav>
+      <button class="nav-btn" onclick="showSection('shop')">Shop</button>
+      <button class="nav-btn" onclick="showSection('cart')">Cart <span id="cart-count">0</span></button>
+      <button class="nav-btn" onclick="showSection('orders')">My Orders</button>
+    </nav>
+    <div id="account-area">
+      <button class="primary small" onclick="showSection('login')">Login</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="shop-section">
+      <div class="hero">
+        <div><p class="eyebrow">SIMPLE • SECURE • CONVENIENT</p><h1>Find your everyday essentials.</h1><p>Browse our demo collection and place an order.</p></div>
+      </div>
+      <div class="section-heading"><h2>Products</h2><input id="search" type="search" placeholder="Search products..." oninput="renderProducts()"></div>
+      <div id="product-grid" class="product-grid"></div>
+    </section>
+
+    <section id="login-section" class="form-section hidden">
+      <h2>Welcome back</h2><p>Log in to place an order and see your purchases.</p>
+      <form id="login-form"><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" required></label><button class="primary" type="submit">Login</button></form>
+      <p class="switch">New here? <a href="#" onclick="showSection('register')">Create an account</a></p>
+    </section>
+
+    <section id="register-section" class="form-section hidden">
+      <h2>Create account</h2><p>Use a valid email and a password with at least 8 characters.</p>
+      <form id="register-form"><label>Name<input name="name" required maxlength="100"></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="8" required></label><button class="primary" type="submit">Register</button></form>
+      <p class="switch">Already registered? <a href="#" onclick="showSection('login')">Log in</a></p>
+    </section>
+
+    <section id="cart-section" class="hidden"><h2>Your Cart</h2><div id="cart-content"></div></section>
+    <section id="orders-section" class="hidden"><h2>My Orders</h2><div id="orders-content"></div></section>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <footer>MiniShop Demo • Built with Node.js, Express and MySQL</footer>
+  <script src="app.js"></script>
+</body>
+</html>
