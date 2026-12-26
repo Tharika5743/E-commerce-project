@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin</title>
+<style>
+body{font-family:sans-serif;padding:16px}
+input,button,select{width:100%;padding:10px;margin:4px 0;box-sizing:border-box}
+div.row{border-bottom:1px solid #ccc;padding:8px 0}
+</style>
+</head>
+<body>
+<a href="/">← Shop</a>
+<h2>Admin Panel</h2>
+<p id="msg"></p>
+<h3>Add product</h3>
+<input id="name" placeholder="Name">
+<input id="description" placeholder="Description">
+<input id="price" type="number" placeholder="Price">
+<input id="stock" type="number" placeholder="Stock">
+<input id="image_url" placeholder="Image link">
+<button onclick="addProduct()">Add</button>
+<h3>Orders</h3>
+<div id="orders"></div>
+<h3>Products</h3>
+<div id="products"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
+async function api(url, method = 'GET', body) {
+  const r = await fetch('/api' + url, {
+    method,
+    headers: { 'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + localStorage.getItem('minishop-token') },
+    body: body && JSON.stringify(body)
+  });
+  const data = await r.json();
+  if (!r.ok) { $('msg').textContent = data.message; throw new Error(data.message); }
+  return data;
+}
+
+async function load() {
+  const orders = await api('/orders/all');
+  $('orders').innerHTML = orders.map(o => `<div class="row">#${o.id} ${esc(o.name)} - ₹${o.total}
+    <select onchange="setStatus(${o.id}, this.value)">
+    ${['PLACED','PROCESSING','SHIPPED','DELIVERED','CANCELLED'].map(s =>
+      `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+    </select></div>`).join('');
+  const products = await api('/products');
+  $('products').innerHTML = products.map(p => `<div class="row">${esc(p.name)} - ₹${p.price}
+    <button onclick="removeProduct(${p.id})">Delete</button></div>`).join('');
+}
+
+async function addProduct() {
+  const body = {};
+  ['name','description','price','stock','image_url'].forEach(k => body[k] = $(k).value);
+  $('msg').textContent = (await api('/products', 'POST', body)).message;
+  load();
+}
+async function removeProduct(id) {
+  $('msg').textContent = (await api('/products/' + id, 'DELETE')).message;
+  load();
+}
+async function setStatus(id, status) {
+  $('msg').textContent = (await api('/orders/' + id + '/status', 'PUT', { status })).message;
+}
+load();
+</script>
+</body>
+</html>
