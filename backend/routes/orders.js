@@ -79,5 +79,37 @@ router.get('/my', requireAuth, async (req, res) => {
     res.status(500).json({ message: 'Could not load orders.' });
   }
 });
+const jwt = require('jsonwebtoken');
+
+function adminOnly(req, res, next) {
+  try {
+    const token = (req.headers.authorization || '').split(' ')[1];
+    const user = jwt.verify(token, process.env.JWT_SECRET);
+    if (user.role !== 'admin') return res.status(403).json({ message: 'Admin only.' });
+    next();
+  } catch (e) {
+    res.status(401).json({ message: 'Please log in again.' });
+  }
+}
+
+router.get('/all', adminOnly, async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      'SELECT o.id, o.total, o.status, u.name FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC'
+    );
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ message: 'Could not load orders.' });
+  }
+});
+
+router.put('/:id/status', adminOnly, async (req, res) => {
+  try {
+    await db.execute('UPDATE orders SET status = ? WHERE id = ?', [req.body.status, req.params.id]);
+    res.json({ message: 'Status updated.' });
+  } catch (e) {
+    res.status(400).json({ message: 'Invalid status.' });
+  }
+});
 
 module.exports = router;
