@@ -44,7 +44,13 @@ async function init() {
     ['Keyboard','Wireless keyboard',999,'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600',20],
     ['Bluetooth Speaker','Portable speaker',1199,'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=600',18],
     ['Power Bank','10000mAh',899,'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600',30],
-    ['Coffee Mug','Ceramic mug',249,'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600',50]
+    ['Coffee Mug','Ceramic mug',249,'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?w=600',50], 
+        ['Camera','Digital camera',24999,'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600',8],
+    ['Tablet','10 inch tablet',12999,'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600',12],
+    ['T-Shirt','Cotton t-shirt',399,'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600',60],
+    ['Perfume','Long lasting perfume',799,'https://images.unsplash.com/photo-1541643600914-78b084683601?w=600',25],
+    ['Chair','Comfortable chair',2499,'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600',10],
+    ['Notebook','Ruled notebook',149,'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600',80]
   ];
   for (const [name, desc, price, url, stock] of items) {
     const [found] = await db.query('SELECT id FROM products WHERE name = ?', [name]);
