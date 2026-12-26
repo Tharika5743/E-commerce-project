@@ -30,13 +30,16 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
   try {
     const { email, password } = req.body;
-    const [rows] = await db.execute('SELECT id, name, email, password_hash FROM users WHERE email = ?', [String(email || '').trim().toLowerCase()]);
+    const [rows] = await db.execute('SELECT id, name, email, password_hash, role FROM users WHERE email = ?', [String(email || '').trim().toLowerCase()]);
     if (!rows.length || !(await bcrypt.compare(password || '', rows[0].password_hash))) {
       return res.status(401).json({ message: 'Email or password is incorrect.' });
     }
-    const user = rows[0];
-    const token = jwt.sign({ id: user.id, name: user.name, email: user.email }, process.env.JWT_SECRET, { expiresIn: '2h' });
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email } });
+    const u = rows[0];
+    const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const role = adminEmail && u.email === adminEmail ? 'admin' : u.role;
+    const user = { id: u.id, name: u.name, email: u.email, role };
+    const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '2h' });
+    res.json({ token, user });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Could not log in.' });
